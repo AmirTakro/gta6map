@@ -1,4 +1,4 @@
-# Open GTA 6 Map 
+# Open GTA 6 Map
 
 An open-source map of Leonida from GTA 6: base map tiles, collectibles, activities, services, named places with their
 real-life counterparts, and screenshots. Everything is plain JSON and images, hosted on GitHub Pages, so you can use it
