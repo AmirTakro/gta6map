@@ -113,25 +113,6 @@ body.closed #side {
   opacity: 0.78;
   line-height: 1.2;
 }
-.wordmark {
-  margin: 0;
-  font:
-    400 38px/1 Monoton,
-    Archivo,
-    sans-serif;
-  letter-spacing: 0.02em;
-  background: var(--sunset);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.brand-title {
-  margin: 0;
-  font: inherit;
-}
-.brand-title > span:not(.vh) {
-  display: block;
-}
 /* Read by screen readers and search engines, not shown. */
 .vh {
   position: absolute;
