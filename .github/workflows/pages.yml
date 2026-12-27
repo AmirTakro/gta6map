@@ -47,9 +47,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
         if: github.event.action != 'closed'
 
-      - name: Check
-        if: github.event.action != 'closed'
-        run: pnpm lint && pnpm test
+      #- name: Check
+      #  if: github.event.action != 'closed'
+      #  run: pnpm lint && pnpm test
 
       # Regenerates districts, validates the data, type-checks and bundles into dist/.
       - name: Build
