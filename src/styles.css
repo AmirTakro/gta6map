@@ -1,3 +1,10 @@
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("https://rockstarfans.com/fonts/vazirmatn/Vazirmatn[wght].woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   --gulf: #0f1d30; /* panels, matches the night tiles' water */
   --gulf-glass: rgba(15, 29, 48, 0.86);
@@ -85,6 +92,26 @@ body.closed #side {
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+  font-family: "Vazirmatn", sans-serif;
+}
+
+.brand .brand-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.brand .wordmark {
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.brand .brand-sub {
+  font-weight: 400;
+  font-size: 0.8em;
+  opacity: 0.78;
+  line-height: 1.2;
 }
 .wordmark {
   margin: 0;
