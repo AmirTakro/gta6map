@@ -417,7 +417,7 @@ export async function createMap(o: MapOptions) {
   };
 
   const tileUrl = (style: string) => `${new URL("gtatile", BASE).href}/${style}/{z}/{x}/{y}`;
-  const attribution = `<a href="${REPO_URL}" target="_blank" rel="noopener">Open GTA 6 Map</a> (<a href="${LICENSE_URL}" target="_blank" rel="noopener">CC BY 4.0</a>)`;
+  const attribution = `<a href="/" target="_blank" rel="noopener">نقشه پویای لیونایدا</a> (<a href="/license.html" target="_blank" rel="noopener">CC BY 4.0</a>)`;
   const hovered = (on: number, off: number): ExpressionSpecification => [
     "case",
     ["boolean", ["feature-state", "hover"], false],
