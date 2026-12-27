@@ -42,12 +42,6 @@ export function MoreMenu() {
       >
         <For each={Object.entries(LANGS)}>{([code, name]) => <option value={code}>{name}</option>}</For>
       </select>
-      <div class="links">
-        <a href={`${BASE}browse/`}>{t("browse")}</a>
-        <a href={LICENSE_URL} target="_blank" rel="noopener">
-          CC BY 4.0
-        </a>
-      </div>
     </>
   );
 }
