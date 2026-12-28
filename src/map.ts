@@ -122,6 +122,32 @@ const boundsOf = (pts: XY[], pad = 0) => {
   return new LngLatBounds(lngLat(x0 - px, y1 + py), lngLat(x1 + px, y0 - py));
 };
 
+let activeCustomPin: Marker | undefined;
+
+function placeCustomPin(
+  map: GLMap,
+  elContainer: HTMLElement,
+  x: number,
+  y: number,
+  opts: { focus?: boolean; copyLink?: boolean } = {},
+) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  if (!activeCustomPin) {
+    const pinEl = document.createElement("div");
+    pinEl.style.cssText =
+      "width:22px;height:22px;border-radius:50%;background:#FF00EA;border:3px solid #fff;box-shadow:0 0 12px rgba(255,0,234,.95);";
+    activeCustomPin = new Marker({ element: pinEl });
+  }
+  activeCustomPin.setLngLat(lngLat(x, y)).addTo(map);
+  if (opts.focus) {
+    map.jumpTo({ center: lngLat(x, y), zoom: Math.max(map.getZoom(), toMapZoom(4)) });
+  }
+  const url = new URL(location.href);
+  url.searchParams.set("pin", `${x.toFixed(1)},${y.toFixed(1)}`);
+  history.replaceState(null, "", url.toString());
+  if (opts.copyLink) void copy(url.toString(), elContainer);
+}
+
 export async function createMap(o: MapOptions) {
   const { catBy, items, districts, shownKinds } = o.data;
   let filters = o.filters;
@@ -599,18 +625,11 @@ export async function createMap(o: MapOptions) {
   });
   await new Promise((resolve) => map.once("load", resolve));
 
-// --- Custom URL Pin (?pin=x,y) ---
   const urlPinRaw = new URLSearchParams(location.search).get("pin");
   if (urlPinRaw) {
     const [px, py] = urlPinRaw.split(",").map((n) => Number(n.trim()));
     if (Number.isFinite(px) && Number.isFinite(py)) {
-      const pinEl = document.createElement("div");
-      pinEl.style.cssText =
-        "width:22px;height:22px;border-radius:50%;background:#FF00EA;border:3px solid #fff;box-shadow:0 0 12px rgba(255,0,234,.95);";
-      new Marker({ element: pinEl }).setLngLat(lngLat(px, py)).addTo(map);
-      if (!o.view) {
-        map.jumpTo({ center: lngLat(px, py), zoom: Math.max(map.getZoom(), toMapZoom(4)) });
-      }
+      placeCustomPin(map, o.el, px, py, { focus: !o.view, copyLink: false });
     }
   }
   
@@ -863,30 +882,10 @@ export async function createMap(o: MapOptions) {
     else if (f.layer.id === "clusters") void zoomToCluster(f);
     else o.onDistrict(String(f.properties.name));
   });
-
-  // Right-click anywhere: offer to report what's missing there. Android turns a long press into a
-  // contextmenu itself; iOS Safari doesn't, so a long press is timed by hand there.
-  const reportMissing = (where: LngLat) => {
-    const { x, y } = lngLatToUnits(where);
-    const district = districtAt(x, y, districts);
-    const { gx, gy } = toGame(x, y);
-    const el = document.createElement("div");
-    el.className = "pop";
-    el.innerHTML = `
-      <div class="pop-body">
-        <div class="pop-kind">${district ? esc(district) : "Leonida"}</div>
-        <h3>${esc(t("missingHere"))}</h3>
-        <p class="muted">X ${fmt(gx)}, Y ${fmt(gy)}</p>
-        <div class="pop-actions">
-          <a class="btn primary" href="${esc(missingLocationUrl(x, y, district))}" target="_blank" rel="noopener">${esc(t("reportMissing"))}</a>
-        </div>
-      </div>`;
-    openPopup([where.lng, where.lat], el, { minWidth: 240, offset: 0, ring: false });
-  };
   map.on("contextmenu", (e) => {
     e.preventDefault();
     const { x, y } = lngLatToUnits(e.lngLat);
-    setCustomPin(x, y, false, true);
+    placeCustomPin(map, o.el, x, y, { copyLink: true });
   });
   if (IOS) {
     let timer: ReturnType<typeof setTimeout> | undefined, start: { x: number; y: number } | undefined;
@@ -898,7 +897,7 @@ export async function createMap(o: MapOptions) {
       const where = e.lngLat;
       timer = setTimeout(() => {
         const { x, y } = lngLatToUnits(where);
-        setCustomPin(x, y, false, true);
+        placeCustomPin(map, o.el, x, y, { copyLink: true });
       }, 500);
     });
     map.on("touchmove", (e) => {
@@ -907,7 +906,6 @@ export async function createMap(o: MapOptions) {
     map.on("touchend", cancel);
     map.on("touchcancel", cancel);
   }
-
   // --- Districts -----------------------------------------------------------------------------
   // Approximate outlines (scripts/build-districts.ts) are GPU layers; names stay HTML so they keep
   // a title, keyboard focus and their CSS. Click either to show only that district.
