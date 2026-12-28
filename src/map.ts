@@ -599,6 +599,21 @@ export async function createMap(o: MapOptions) {
   });
   await new Promise((resolve) => map.once("load", resolve));
 
+// --- Custom URL Pin (?pin=x,y) ---
+  const urlPinRaw = new URLSearchParams(location.search).get("pin");
+  if (urlPinRaw) {
+    const [px, py] = urlPinRaw.split(",").map((n) => Number(n.trim()));
+    if (Number.isFinite(px) && Number.isFinite(py)) {
+      const pinEl = document.createElement("div");
+      pinEl.style.cssText =
+        "width:22px;height:22px;border-radius:50%;background:#FF00EA;border:3px solid #fff;box-shadow:0 0 12px rgba(255,0,234,.95);";
+      new Marker({ element: pinEl }).setLngLat(lngLat(px, py)).addTo(map);
+      if (!o.view) {
+        map.jumpTo({ center: lngLat(px, py), zoom: Math.max(map.getZoom(), toMapZoom(4)) });
+      }
+    }
+  }
+  
   const control = (el: HTMLElement, at: ControlPosition) => {
     const position = mirror(at);
     const box = document.createElement("div");
