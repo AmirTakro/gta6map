@@ -885,7 +885,8 @@ export async function createMap(o: MapOptions) {
   };
   map.on("contextmenu", (e) => {
     e.preventDefault();
-    reportMissing(e.lngLat);
+    const { x, y } = lngLatToUnits(e.lngLat);
+    setCustomPin(x, y, false, true);
   });
   if (IOS) {
     let timer: ReturnType<typeof setTimeout> | undefined, start: { x: number; y: number } | undefined;
@@ -895,7 +896,10 @@ export async function createMap(o: MapOptions) {
       if (e.originalEvent.touches.length !== 1) return;
       start = e.point;
       const where = e.lngLat;
-      timer = setTimeout(() => reportMissing(where), 500);
+      timer = setTimeout(() => {
+        const { x, y } = lngLatToUnits(where);
+        setCustomPin(x, y, false, true);
+      }, 500);
     });
     map.on("touchmove", (e) => {
       if (!start || Math.hypot(e.point.x - start.x, e.point.y - start.y) > 10) cancel();
