@@ -145,8 +145,16 @@ function placeCustomPin(
   const url = new URL(location.href);
   url.searchParams.set("pin", `${x.toFixed(1)},${y.toFixed(1)}`);
   history.replaceState(null, "", url.toString());
-  if (opts.copyLink) void copy(url.toString(), elContainer);
-}
+  if (opts.copyLink) {
+  void navigator.clipboard?.writeText(url.toString()).catch(() => {});
+  const toast = document.createElement("div");
+  toast.textContent = "Copied";
+  toast.style.cssText =
+  "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0F1D30;color:#fff;padding:8px 14px;border-radius:8px;z-index:9999;font-size:13px;pointer-events:none;";
+  document.body.append(toast);
+  setTimeout(() => toast.remove(), 1400);
+  }
+  }
 
 export async function createMap(o: MapOptions) {
   const { catBy, items, districts, shownKinds } = o.data;
