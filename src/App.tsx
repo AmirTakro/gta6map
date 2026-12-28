@@ -26,6 +26,8 @@ export function App(props: { data: Data }) {
     ({ ready, query, guide }) => {
       if (!ready || app.init.embed) return;
       const q = new URLSearchParams(query);
+      const pin = new URLSearchParams(location.search).get("pin");
+      if (pin) q.set("pin", pin);
       if (guide?.slug) q.set("guide", guide.slug);
       const hash = guide?.inline ? `#guide=${guide.inline}` : "";
       history.replaceState(null, "", `${location.pathname}?${q}${hash}`);
